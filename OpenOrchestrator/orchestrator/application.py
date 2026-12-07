@@ -21,6 +21,11 @@ class Application():
     It contains a header and the four tabs of the application.
     """
     def __init__(self, port: int | None = None, show: bool = True) -> None:
+        app.on_exception(lambda exc: ui.notify(exc, type='negative'))
+        ui.run(self._build_ui, title="Orchestrator", favicon='🤖', native=False, port=port or get_free_port(), reload=False, show=show)
+
+    def _build_ui(self) -> None:
+        """Build the page. Used as the root function of the NiceGUI app."""
         with ui.header():
             with ui.tabs() as self.tabs:
                 ui.tab('Triggers').props("auto-id=trigger_tab")
@@ -46,9 +51,7 @@ class Application():
 
         self._define_on_close()
 
-        app.on_startup(self.update_loop)
-        app.on_exception(lambda exc: ui.notify(exc, type='negative'))
-        ui.run(title="Orchestrator", favicon='🤖', native=False, port=port or get_free_port(), reload=False, show=show)
+        ui.timer(10, self.update_tab)
 
     def update_tab(self):
         """Update the date in the currently selected tab."""
@@ -68,10 +71,6 @@ class Application():
                 self.s_tab.update()
             case 'Constants':
                 self.c_tab.update()
-
-    def update_loop(self):
-        """Update the selected tab on a timer."""
-        ui.timer(10, self.update_tab)
 
     def _define_on_close(self) -> None:
         """Tell the browser to ask for confirmation before leaving the page."""
