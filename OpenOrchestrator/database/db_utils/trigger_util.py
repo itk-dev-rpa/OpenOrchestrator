@@ -8,9 +8,9 @@ from datetime import datetime
 from uuid import UUID
 
 from cronsim import CronSim
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy import func as alc_func
-from sqlalchemy.orm import selectin_polymorphic
+from sqlalchemy.orm import Session, selectin_polymorphic
 
 from OpenOrchestrator.database.db_util import _get_session
 from OpenOrchestrator.database.exceptions import TriggerNotFoundError
@@ -237,6 +237,41 @@ def create_queue_trigger(trigger_name: str, process_name: str, queue_name: str, 
         return trigger.id
 
 
+def _claim_trigger(session: Session, trigger_cls: type[Trigger], trigger_id: UUID, now: datetime) -> bool:
+    """Atomically set a trigger from 'idle' to 'running' and set the last run time.
+
+    The check and the update happen in a single conditional UPDATE statement,
+    so only one caller can claim a given trigger. The row stays locked until
+    the session's transaction is committed or rolled back.
+
+    Args:
+        session: The session to execute the update in. The caller is responsible for committing.
+        trigger_cls: The expected trigger subclass, used to check existence when the claim fails.
+        trigger_id: The id of the trigger to claim.
+        now: The timestamp to use as the last run time.
+
+    Returns:
+        bool: True if the trigger was 'idle' and is now 'running'.
+
+    Raises:
+        TriggerNotFoundError: If the trigger doesn't exist.
+    """
+    result = session.execute(
+        update(Trigger)
+        .where(Trigger.id == trigger_id)
+        .where(Trigger.process_status == TriggerStatus.IDLE)
+        .values(process_status=TriggerStatus.RUNNING, last_run=now)
+        .execution_options(synchronize_session=False)
+    )
+
+    if result.rowcount == 0:
+        if session.get(trigger_cls, trigger_id) is None:
+            raise TriggerNotFoundError("No trigger with the given id was found.")
+        return False
+
+    return True
+
+
 def begin_single_trigger(trigger_id: UUID | str) -> bool:
     """Set the status of a single trigger to 'running' and set the last run time.
 
@@ -250,16 +285,8 @@ def begin_single_trigger(trigger_id: UUID | str) -> bool:
         trigger_id = UUID(trigger_id)
 
     with _get_session() as session:
-        trigger = session.get(SingleTrigger, trigger_id)
-
-        if not trigger:
-            raise TriggerNotFoundError("No trigger with the given id was found.")
-
-        if trigger.process_status != TriggerStatus.IDLE:
+        if not _claim_trigger(session, SingleTrigger, trigger_id, datetime.now()):
             return False
-
-        trigger.process_status = TriggerStatus.RUNNING
-        trigger.last_run = datetime.now()
 
         session.commit()
         return True
@@ -301,18 +328,14 @@ def begin_scheduled_trigger(trigger_id: UUID | str) -> bool:
     if isinstance(trigger_id, str):
         trigger_id = UUID(trigger_id)
 
+    now = datetime.now()
+
     with _get_session() as session:
-        trigger = session.get(ScheduledTrigger, trigger_id)
-
-        if not trigger:
-            raise TriggerNotFoundError("No trigger with the given id was found.")
-
-        if trigger.process_status != TriggerStatus.IDLE:
+        if not _claim_trigger(session, ScheduledTrigger, trigger_id, now):
             return False
 
-        trigger.process_status = TriggerStatus.RUNNING
-        trigger.last_run = datetime.now()
-        trigger.next_run = next(CronSim(trigger.cron_expr, datetime.now()))
+        trigger = session.get(ScheduledTrigger, trigger_id)
+        trigger.next_run = next(CronSim(trigger.cron_expr, now))
 
         session.commit()
         return True
@@ -349,16 +372,8 @@ def begin_queue_trigger(trigger_id: UUID | str) -> bool:
         trigger_id = UUID(trigger_id)
 
     with _get_session() as session:
-        trigger = session.get(QueueTrigger, trigger_id)
-
-        if not trigger:
-            raise TriggerNotFoundError("No trigger with the given id was found.")
-
-        if trigger.process_status != TriggerStatus.IDLE:
+        if not _claim_trigger(session, QueueTrigger, trigger_id, datetime.now()):
             return False
-
-        trigger.process_status = TriggerStatus.RUNNING
-        trigger.last_run = datetime.now()
 
         session.commit()
         return True
