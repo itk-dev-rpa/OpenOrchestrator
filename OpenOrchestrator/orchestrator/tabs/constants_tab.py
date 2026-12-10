@@ -8,8 +8,18 @@ from OpenOrchestrator.orchestrator.popups.constant_popup import ConstantPopup
 from OpenOrchestrator.orchestrator.popups.credential_popup import CredentialPopup
 from OpenOrchestrator.orchestrator import ui_util
 
-CONSTANT_COLUMNS = ("Constant Name", "Value", "Last Changed")
-CREDENTIAL_COLUMNS = ("Credential Name", "Username", "Password", "Last Changed")
+CONSTANT_COLUMNS = [
+    {'name': "Constant Name", 'label': "Constant Name", 'field': "Constant Name", 'align': 'left', 'sortable': True},
+    {'name': "Value", 'label': "Value", 'field': "Value", 'align': 'left', 'sortable': True},
+    {'name': "Last Changed", 'label': "Last Changed", 'field': "Last Changed", 'align': 'left', 'sortable': True, ':sort': ui_util.DATETIME_SORT}
+]
+
+CREDENTIAL_COLUMNS = [
+    {'name': "Credential Name", 'label': "Credential Name", 'field': "Credential Name", 'align': 'left', 'sortable': True},
+    {'name': "Username", 'label': "Username", 'field': "Username", 'align': 'left', 'sortable': True},
+    {'name': "Password", 'label': "Password", 'field': "Password", 'align': 'left', 'sortable': True},
+    {'name': "Last Changed", 'label': "Last Changed", 'field': "Last Changed", 'align': 'left', 'sortable': True, ':sort': ui_util.DATETIME_SORT}
+]
 
 
 class ConstantTab():
@@ -20,12 +30,10 @@ class ConstantTab():
                 self.constant_button = ui.button("New Constant", icon='add', on_click=lambda e: ConstantPopup(self))
                 self.credential_button = ui.button("New Credential", icon='add', on_click=lambda e: CredentialPopup(self))
 
-            columns = [{'name': label, 'label': label, 'field': label, 'align': 'left', 'sortable': True} for label in CONSTANT_COLUMNS]
-            self.constants_table = ui.table(title="Constants", columns=columns, rows=[], row_key='Constant Name', pagination=10).classes("w-full")
+            self.constants_table = ui.table(title="Constants", columns=CONSTANT_COLUMNS, rows=[], row_key='Constant Name', pagination=10).classes("w-full")
             self.constants_table.on('rowClick', self.row_click_constant)
 
-            columns = [{'name': label, 'label': label, 'field': label, 'align': 'left', 'sortable': True} for label in CREDENTIAL_COLUMNS]
-            self.credentials_table = ui.table(title="Credentials", columns=columns, rows=[], row_key='Credential Name', pagination=10).classes("w-full")
+            self.credentials_table = ui.table(title="Credentials", columns=CREDENTIAL_COLUMNS, rows=[], row_key='Credential Name', pagination=10).classes("w-full")
             self.credentials_table.on('rowClick', self.row_click_credential)
 
         ui_util.set_automation_ids(self, "constants_tab")
