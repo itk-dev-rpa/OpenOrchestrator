@@ -1,5 +1,6 @@
 """This module contains functions to help with ui tests."""
 
+import socket
 import subprocess
 import os
 import sys
@@ -11,13 +12,13 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
-from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.remote.webelement import WebElement
 
 from OpenOrchestrator.orchestrator.application import get_free_port
 
 
 ENCRYPTION_KEY = None
+SERVER_START_TIMEOUT = 20
 
 
 def open_orchestrator() -> tuple[webdriver.Chrome, subprocess.Popen]:
@@ -37,6 +38,12 @@ def open_orchestrator() -> tuple[webdriver.Chrome, subprocess.Popen]:
     port = get_free_port()
     proc = subprocess.Popen([sys.executable, "-m", "OpenOrchestrator", "o", "--port", str(port), "--dont_show"])  # pylint: disable=consider-using-with
 
+    try:
+        _wait_for_server(port, proc)
+    except RuntimeError:
+        proc.terminate()
+        raise
+
     chrome_options = webdriver.ChromeOptions()
     custom_browser_options = [
         '--disable-search-engine-choice-screen',
@@ -46,17 +53,11 @@ def open_orchestrator() -> tuple[webdriver.Chrome, subprocess.Popen]:
         ]
     for option in custom_browser_options:
         chrome_options.add_argument(option)
-    browser = webdriver.Chrome(options=chrome_options)
+
+    browser = webdriver.Chrome(options=chrome_options)  # pylint: disable=not-callable
     browser.implicitly_wait(2)
     browser.maximize_window()
-    for _ in range(5):
-        try:
-            browser.get(f"http://localhost:{port}")
-            break
-        except WebDriverException:
-            pass
-    else:
-        raise RuntimeError("Couldn't connect to app after 5 tries.")
+    browser.get(f"http://localhost:{port}")
 
     # Wait for the ui to load
     time.sleep(1)
@@ -79,6 +80,29 @@ def open_orchestrator() -> tuple[webdriver.Chrome, subprocess.Popen]:
     WebDriverWait(browser, 5).until(lambda _: conn_button.get_attribute("disabled") is not None)
 
     return browser, proc
+
+
+def _wait_for_server(port: int, proc: subprocess.Popen) -> None:
+    """Block until the Orchestrator server accepts connections on the given port.
+
+    Args:
+        port: The port the server is expected to listen on.
+        proc: The Popen handle of the server process.
+
+    Raises:
+        RuntimeError: If the server process exits or doesn't start listening in time.
+    """
+    deadline = time.monotonic() + SERVER_START_TIMEOUT
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError(f"Orchestrator process exited with code {proc.returncode} before the server started.")
+        try:
+            with socket.create_connection(("localhost", port), timeout=1):
+                return
+        except OSError:
+            time.sleep(0.2)
+
+    raise RuntimeError(f"Orchestrator server didn't start listening on port {port} within {SERVER_START_TIMEOUT} seconds.")
 
 
 def refresh_ui(browser: webdriver.Chrome):
