@@ -23,9 +23,9 @@ ELEMENT_COLUMNS = [
     {'name': "Status", 'label': "Status", 'field': "Status", 'align': 'left', 'sortable': True},
     {'name': "Data", 'label': "Data", 'field': "Data", 'align': 'left', 'sortable': True, 'style': 'max-width: 200px; overflow: hidden; text-overflow: ellipsis;'},
     {'name': "Message", 'label': "Message", 'field': "Message", 'align': 'left', 'sortable': True},
-    {'name': "Created Date", 'label': "Created Date", 'field': "Created Date", 'align': 'left', 'sortable': True},
-    {'name': "Start Date", 'label': "Start Date", 'field': "Start Date", 'align': 'left', 'sortable': True},
-    {'name': "End Date", 'label': "End Date", 'field': "End Date", 'align': 'left', 'sortable': True},
+    {'name': "Created Date", 'label': "Created Date", 'field': "Created Date", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
+    {'name': "Start Date", 'label': "Start Date", 'field': "Start Date", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
+    {'name': "End Date", 'label': "End Date", 'field': "End Date", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
     {'name': "Created By", 'label': "Created By", 'field': "Created By", 'align': 'left', 'sortable': True},
     {'name': "ID", 'label': "ID", 'field': "ID", 'align': 'left', 'sortable': True}
 ]

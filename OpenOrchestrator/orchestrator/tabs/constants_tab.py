@@ -11,14 +11,14 @@ from OpenOrchestrator.orchestrator import ui_util
 CONSTANT_COLUMNS = [
     {'name': "Constant Name", 'label': "Constant Name", 'field': "Constant Name", 'align': 'left', 'sortable': True},
     {'name': "Value", 'label': "Value", 'field': "Value", 'align': 'left', 'sortable': True},
-    {'name': "Last Changed", 'label': "Last Changed", 'field': "Last Changed", 'align': 'left', 'sortable': True, ':sort': ui_util.DATETIME_SORT}
+    {'name': "Last Changed", 'label': "Last Changed", 'field': "Last Changed", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()}
 ]
 
 CREDENTIAL_COLUMNS = [
     {'name': "Credential Name", 'label': "Credential Name", 'field': "Credential Name", 'align': 'left', 'sortable': True},
     {'name': "Username", 'label': "Username", 'field': "Username", 'align': 'left', 'sortable': True},
     {'name': "Password", 'label': "Password", 'field': "Password", 'align': 'left', 'sortable': True},
-    {'name': "Last Changed", 'label': "Last Changed", 'field': "Last Changed", 'align': 'left', 'sortable': True, ':sort': ui_util.DATETIME_SORT}
+    {'name': "Last Changed", 'label': "Last Changed", 'field': "Last Changed", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()}
 ]
 
 

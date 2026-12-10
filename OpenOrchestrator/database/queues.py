@@ -46,9 +46,9 @@ class QueueElement(Base):
             "Reference": self.reference,
             "Status": self.status,
             "Data": self.data,
-            "Created Date": datetime_util.format_datetime(self.created_date),
-            "Start Date": datetime_util.format_datetime(self.start_date),
-            "End Date": datetime_util.format_datetime(self.end_date),
+            "Created Date": datetime_util.to_iso_string(self.created_date),
+            "Start Date": datetime_util.to_iso_string(self.start_date),
+            "End Date": datetime_util.to_iso_string(self.end_date),
             "Message": self.message,
             "Created By": self.created_by
         }
