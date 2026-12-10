@@ -2,6 +2,7 @@
 in Orchestrator."""
 
 from datetime import datetime
+import html
 
 from nicegui import ui
 
@@ -108,7 +109,6 @@ class LoggingTab():
                                       "rowsPerPage": self.rows_per_page,
                                       "sortBy": self.order_by,
                                       "descending": self.order_descending}
-        self.logs_table.update()
 
     def _update_process_input(self):
         """Update the process input with names from the database."""
@@ -138,7 +138,7 @@ class LoggingTab():
             ui.label("Log Level:").classes("font-bold")
             ui.label(row['Level'])
             ui.label("Message:").classes("font-bold")
-            ui.html(f"<pre>{row['Message']}</pre>")
+            ui.html(f"<pre>{html.escape(row['Message'])}</pre>", sanitize=False)
             ui.label("Job ID:").classes("font-bold")
             ui.label(row['Full Job ID'])
             with ui.row():

@@ -119,15 +119,16 @@ class QueuePopup:
 
     def _create_column_filter(self):
         """Create a menu with switches for toggling columns on and off."""
-        def toggle(column: dict, visible: bool) -> None:
-            column['classes'] = '' if visible else 'hidden'
-            column['headerClasses'] = '' if visible else 'hidden'
-            self.table.update()
+        def toggle(column_name: str, visible: bool) -> None:
+            for column in self.table.columns:
+                if column['name'] == column_name:
+                    column['classes'] = '' if visible else 'hidden'
+                    column['headerClasses'] = '' if visible else 'hidden'
 
         with ui.button("Columns", icon="menu"):
             with ui.menu(), ui.column().classes('gap-0 p-2'):
                 for column in ELEMENT_COLUMNS:
-                    ui.switch(column['label'], value=True, on_change=lambda e, column=column: toggle(column, e.value))
+                    ui.switch(column['label'], value=True, on_change=lambda e, name=column['name']: toggle(name, e.value))
 
     def _update(self):
         """Update the table with values from the database."""
