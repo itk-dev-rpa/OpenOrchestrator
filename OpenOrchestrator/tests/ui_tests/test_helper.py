@@ -54,7 +54,7 @@ def open_orchestrator() -> tuple[webdriver.Chrome, subprocess.Popen]:
     for option in custom_browser_options:
         chrome_options.add_argument(option)
 
-    browser = webdriver.Chrome(options=chrome_options)
+    browser = webdriver.Chrome(options=chrome_options)  # pylint: disable=not-callable
     browser.implicitly_wait(2)
     browser.maximize_window()
     browser.get(f"http://localhost:{port}")

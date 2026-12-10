@@ -17,7 +17,7 @@ from nicegui import ui
 from nicegui.events import GenericEventArguments, Handler, ValueChangeEventArguments
 
 
-class InputChipsBlur(ui.input_chips):
+class InputChipsBlur(ui.input_chips):  # pylint: disable=too-many-ancestors
     """An input_chips component that automatically adds chips on blur (when losing focus).
 
     This extends the standard NiceGUI input_chips to add a chip when the user

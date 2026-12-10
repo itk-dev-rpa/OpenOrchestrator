@@ -15,7 +15,8 @@ from OpenOrchestrator.orchestrator.tabs.queue_tab import QueueTab
 from OpenOrchestrator.orchestrator.tabs.schedulers_tab import SchedulerTab
 
 
-# pylint: disable=too-many-instance-attributes
+# UI elements are created in _build_ui, which NiceGUI calls as the root page function.
+# pylint: disable=too-many-instance-attributes, attribute-defined-outside-init
 class Application():
     """The main application of Orchestrator.
     It contains a header and the four tabs of the application.

@@ -20,7 +20,7 @@ from sqlalchemy import Engine, create_engine, text
 from sqlalchemy import exc as alc_exc
 from sqlalchemy.orm import Session
 
-_connection_engine: Engine | None = None
+_connection_engine: Engine | None = None  # pylint: disable=invalid-name
 
 
 def connect(conn_string: str) -> bool:
