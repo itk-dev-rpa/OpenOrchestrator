@@ -14,8 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New `CONTRIBUTING.md` with setup, code standards, testing, and Alembic workflow.
 - Typed exception hierarchy in `database/exceptions.py` (`TriggerNotFoundError`, `JobNotFoundError`, `ConstantNotFoundError`, `CredentialNotFoundError`, `QueueElementNotFoundError`). All inherit from `ValueError` for backwards compatibility.
 - Package-level docstrings in all subpackage `__init__.py` files.
+- Support for Python 3.14. CI now runs tests and linting on Python 3.11 and 3.14.
 
 ### Changed
+
+- Bumped dependencies.
+- Orchestrator UI is now built in a NiceGUI root function, since the shared auto-index page was removed in NiceGUI 3.
 
 - README rewritten with an Architecture section and project layout overview. Contributing details moved to `CONTRIBUTING.md`.
 - Database access functions now raise typed exceptions instead of generic `ValueError` (still catchable as `ValueError`).
@@ -25,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - README stated Python 3.10 was required; corrected to 3.11 to match `pyproject.toml`.
+- Log messages in the log details dialog are now HTML-escaped instead of rendered as raw HTML.
+- Toggling columns in the queue popup no longer modifies the shared column definitions.
 
 ### Removed
 
