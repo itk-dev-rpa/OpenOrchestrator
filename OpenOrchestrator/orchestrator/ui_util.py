@@ -3,6 +3,7 @@
 from nicegui import ui
 from OpenOrchestrator.orchestrator.input_chips_blur import InputChipsBlur
 
+
 def datetime_format(empty_text: str = "N/A") -> str:
     """Get a JS format function for table columns containing ISO 8601 datetime strings.
     The function displays 'YYYY-mm-ddTHH:MM:SS' as 'dd-mm-YYYY HH:MM:SS'.
