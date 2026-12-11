@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - README stated Python 3.10 was required; corrected to 3.11 to match `pyproject.toml`.
+- Reconnecting to the database no longer leaks connections from the previous engine or the connection test.
 - Fixed how schedulers claim triggers to avoid race conditions.
 - Datetime columns now sort chronologically instead of alphabetically.
 - Log messages in the log details dialog are now HTML-escaped instead of rendered as raw HTML.

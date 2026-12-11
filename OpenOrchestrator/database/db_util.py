@@ -34,9 +34,13 @@ def connect(conn_string: str) -> bool:
     """
     global _connection_engine  # pylint: disable=global-statement
 
+    disconnect()
+
     try:
         engine = create_engine(conn_string)
-        engine.connect()
+        # Test connection
+        with engine.connect():
+            pass
         _connection_engine = engine
         return True
     except (alc_exc.InterfaceError, alc_exc.ArgumentError, alc_exc.OperationalError):
