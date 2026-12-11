@@ -1,10 +1,12 @@
 """This module is responsible for the layout and functionality of the Logging tab
 in Orchestrator."""
 
+from datetime import datetime
 import html
 
 from nicegui import ui
 
+from OpenOrchestrator.common import datetime_util
 from OpenOrchestrator.database import db_util
 from OpenOrchestrator.database.logs import LogLevel
 from OpenOrchestrator.orchestrator.datetime_input import DatetimeInput
@@ -12,7 +14,7 @@ from OpenOrchestrator.orchestrator import ui_util
 
 
 COLUMNS = [
-    {'name': "Log Time", 'label': "Log Time", 'field': "Log Time", 'align': 'left', 'sortable': True},
+    {'name': "Log Time", 'label': "Log Time", 'field': "Log Time", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
     {'name': "Level", 'label': "Level", 'field': "Level", 'align': 'left'},
     {'name': "Short Job ID", 'label': "Job ID", 'field': "Short Job ID", 'align': 'left', 'sortable': True},
     {'name': "Process Name", 'label': "Process Name", 'field': "Process Name", 'align': 'left', 'sortable': True},
@@ -130,7 +132,7 @@ class LoggingTab():
             ui.label("Log ID:").classes("font-bold")
             ui.label(row['ID'])
             ui.label("Log Time:").classes("font-bold")
-            ui.label(row['Log Time'])
+            ui.label(datetime_util.format_datetime(datetime.fromisoformat(row['Log Time'])))
             ui.label("Process Name:").classes("font-bold")
             ui.label(row['Process Name'])
             ui.label("Log Level:").classes("font-bold")
