@@ -69,15 +69,23 @@ pip install OpenOrchestrator
 
 ### Creating or upgrading a database
 
+The database migrations (`alembic.ini` and `alembic_migrations/`) are not included in the PyPI package, so the upgrade must be run from a copy of this repository:
+
+1. Download this repository via GitHub or Git, checking out the version that matches the OpenOrchestrator version you are running.
+2. Open a command line in the project folder.
+3. Run the following commands:
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install OpenOrchestrator[alembic]
+pip install .[alembic]
 
 python -m OpenOrchestrator upgrade "<connection string>"
 ```
 
-This applies all migrations up to the latest revision. Acceptable connection strings:
+This applies all migrations up to the latest revision. Upgrading cannot be undone, so you will be asked to confirm.
+
+Examples of connection strings:
 
 - `mssql+pyodbc://<host>/<db>?driver=ODBC+Driver+17+for+SQL+Server`
 - `sqlite+pysqlite:///<path>.db`
