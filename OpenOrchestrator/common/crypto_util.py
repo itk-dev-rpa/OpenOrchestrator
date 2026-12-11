@@ -4,7 +4,7 @@ from cryptography.fernet import Fernet
 from cryptography.exceptions import InvalidSignature
 
 
-_encryption_key: str | None = None
+_encryption_key: str | None = None  # pylint: disable=invalid-name
 
 
 def generate_key() -> bytes:

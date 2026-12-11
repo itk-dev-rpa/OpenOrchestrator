@@ -210,7 +210,7 @@ class TestQueuesTab(unittest.TestCase):
         test_helper.click_table_row(self.browser, "queue_popup_table", 0)
         for i, field in enumerate(['reference', 'status', 'data_field', 'message', 'created_date', 'start_date', 'end_date', 'created_by', 'id_text']):
             field_content = self.browser.find_element(By.CSS_SELECTOR, f"[auto-id=queue_element_popup_{field}]").get_attribute('value')
-            if field in ['status', 'id_text', 'created_by']:
+            if field in ['id_text', 'created_by']:
                 field_content = self.browser.find_element(By.CSS_SELECTOR, f"[auto-id=queue_element_popup_{field}]").text
             if not field_content:
                 field_content = "N/A"

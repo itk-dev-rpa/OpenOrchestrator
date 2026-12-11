@@ -32,10 +32,10 @@ class Log(Base):
     job_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
     log_message: Mapped[str] = mapped_column(String(8000))
 
-    def to_row_dict(self) -> dict[str, str]:
+    def to_row_dict(self) -> dict[str, str | None]:
         """Convert log to a row dictionary for display in a table."""
         return {
-            "Log Time": datetime_util.format_datetime(self.log_time),
+            "Log Time": datetime_util.to_iso_string(self.log_time),
             "Level": self.log_level.value,
             "Process Name": self.process_name,
             "Message": self.log_message,

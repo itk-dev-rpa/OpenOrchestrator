@@ -61,14 +61,14 @@ class Trigger(Base):
     def __repr__(self) -> str:
         return f"{self.trigger_name}: {self.type.value}"
 
-    def to_row_dict(self) -> dict[str, str]:
+    def to_row_dict(self) -> dict[str, str | None]:
         """Convert trigger to a row dictionary for display in a table."""
         return {
             "Trigger Name": self.trigger_name,
             "Type": self.type.value,
             "Status": self.process_status.value,
             "Process Name": self.process_name,
-            "Last Run": datetime_util.format_datetime(self.last_run, "Never"),
+            "Last Run": datetime_util.to_iso_string(self.last_run),
             "ID": str(self.id),
             "Priority": str(self.priority)
         }
@@ -83,9 +83,9 @@ class SingleTrigger(Trigger):
 
     __mapper_args__ = {"polymorphic_identity": TriggerType.SINGLE}
 
-    def to_row_dict(self) -> dict[str, str]:
+    def to_row_dict(self) -> dict[str, str | None]:
         row_dict = super().to_row_dict()
-        row_dict["Next Run"] = datetime_util.format_datetime(self.next_run)
+        row_dict["Next Run"] = datetime_util.to_iso_string(self.next_run)
         return row_dict
 
 
@@ -99,9 +99,9 @@ class ScheduledTrigger(Trigger):
 
     __mapper_args__ = {"polymorphic_identity": TriggerType.SCHEDULED}
 
-    def to_row_dict(self) -> dict[str, str]:
+    def to_row_dict(self) -> dict[str, str | None]:
         row_dict = super().to_row_dict()
-        row_dict["Next Run"] = datetime_util.format_datetime(self.next_run)
+        row_dict["Next Run"] = datetime_util.to_iso_string(self.next_run)
         return row_dict
 
 
@@ -115,7 +115,7 @@ class QueueTrigger(Trigger):
 
     __mapper_args__ = {"polymorphic_identity": TriggerType.QUEUE}
 
-    def to_row_dict(self) -> dict[str, str]:
+    def to_row_dict(self) -> dict[str, str | None]:
         row_dict = super().to_row_dict()
-        row_dict["Next Run"] = "N/A"
+        row_dict["Next Run"] = None
         return row_dict
