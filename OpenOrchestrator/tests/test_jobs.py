@@ -130,8 +130,8 @@ class TestJobORM(unittest.TestCase):
         self.assertEqual(row_dict["ID"], str(job.id))
         self.assertEqual(row_dict["Process Name"], "Test Process")
         self.assertEqual(row_dict["Scheduler"], "Test Scheduler")
-        self.assertRegex(row_dict["Start Time"], r"\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}")
-        self.assertEqual(row_dict["End Time"], "N/A")
+        self.assertRegex(row_dict["Start Time"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$")
+        self.assertIsNone(row_dict["End Time"])
         self.assertEqual(row_dict["Status"], "Running")
 
         # Test with completed job
@@ -140,7 +140,7 @@ class TestJobORM(unittest.TestCase):
         updated_job = db_util.get_job(job.id)
         row_dict = updated_job.to_row_dict()
 
-        self.assertRegex(row_dict["End Time"], r"\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}")
+        self.assertRegex(row_dict["End Time"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$")
         self.assertEqual(row_dict["Status"], "Done")
 
 

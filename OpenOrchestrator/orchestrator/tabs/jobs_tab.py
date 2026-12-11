@@ -11,8 +11,8 @@ COLUMNS = [
     {'name': "job_id", 'label': "ID", 'field': "ID", 'headerClasses': 'hidden', 'classes': 'hidden'},
     {'name': "process_name", 'label': "Process Name", 'field': "Process Name", 'align': 'left', 'sortable': True},
     {'name': "scheduler_name", 'label': "Scheduler", 'field': "Scheduler", 'align': 'left', 'sortable': True},
-    {'name': "start_time", 'label': "Start Time", 'field': "Start Time", 'align': 'left', 'sortable': True},
-    {'name': "end_time", 'label': "End Time", 'field': "End Time", 'align': 'left', 'sortable': True},
+    {'name': "start_time", 'label': "Start Time", 'field': "Start Time", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
+    {'name': "end_time", 'label': "End Time", 'field': "End Time", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
     {'name': "status", 'label': "Status", 'field': "Status", 'align': 'left', 'sortable': True}
 ]
 

@@ -14,8 +14,8 @@ COLUMNS = [
     {'name': "Type", 'label': "Type", 'field': "Type", 'align': 'left', 'sortable': True},
     {'name': "Status", 'label': "Status", 'field': "Status", 'align': 'left', 'sortable': True},
     {'name': "Process Name", 'label': "Process Name", 'field': "Process Name", 'align': 'left', 'sortable': True},
-    {'name': "Last Run", 'label': "Last Run", 'field': "Last Run", 'align': 'left', 'sortable': True},
-    {'name': "Next_Run", 'label': "Next Run", 'field': "Next Run", 'align': 'left', 'sortable': True},
+    {'name': "Last Run", 'label': "Last Run", 'field': "Last Run", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format("Never")},
+    {'name': "Next_Run", 'label': "Next Run", 'field': "Next Run", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
     {'name': "ID", 'label': "ID", 'field': "ID", 'align': 'left', 'sortable': True}
 ]
 
@@ -76,13 +76,13 @@ class TriggerTab():
 
         # Add coloring to 'Next run' column
         # If the next run is in the past the value should be red.
-        # Use a very ugly parser to create a date from a dd-MM-yyyy HH:mm:ss date string.
+        # props.value is the formatted value, props.row holds the raw ISO 8601 string.
         self.trigger_table.add_slot(
             "body-cell-Next_Run",
             '''
             <q-td key="Next_Run" :props="props">
                 {{props.value}}
-                <q-badge v-if="new Date(+props.value.substr(6,4), +props.value.substr(3,2)-1, +props.value.substr(0,2), +props.value.substr(11,2), +props.value.substr(14,2)) < new Date()" color='red'>
+                <q-badge v-if="props.row['Next Run'] && new Date(props.row['Next Run']) < new Date()" color='red'>
                     Overdue
                 </q-badge>
             </q-td>

@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - README stated Python 3.10 was required; corrected to 3.11 to match `pyproject.toml`.
+- Datetime columns now sort chronologically instead of alphabetically.
 - Log messages in the log details dialog are now HTML-escaped instead of rendered as raw HTML.
 - Toggling columns in the queue popup no longer modifies the shared column definitions.
 
