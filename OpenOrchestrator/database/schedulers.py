@@ -22,11 +22,11 @@ class Scheduler(Base):
     latest_trigger: Mapped[Optional[str]] = mapped_column(String(100))
     latest_trigger_time: Mapped[Optional[datetime]]
 
-    def to_row_dict(self) -> dict[str, str]:
+    def to_row_dict(self) -> dict[str, str | None]:
         """Convert scheduler to a row dictionary for display in a table."""
         return {
             "Machine Name": self.machine_name,
-            "Last Connection": datetime_util.format_datetime(self.last_update),
+            "Last Connection": datetime_util.to_iso_string(self.last_update),
             "Latest Trigger": self.latest_trigger if self.latest_trigger else "None yet",
-            "Latest Trigger Time": datetime_util.format_datetime(self.latest_trigger_time) if self.latest_trigger_time else ""
+            "Latest Trigger Time": datetime_util.to_iso_string(self.latest_trigger_time)
         }

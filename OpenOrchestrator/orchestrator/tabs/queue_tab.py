@@ -5,7 +5,7 @@ from nicegui import ui
 from OpenOrchestrator.database import db_util
 from OpenOrchestrator.database.queues import QueueStatus
 from OpenOrchestrator.orchestrator.datetime_input import DatetimeInput
-from OpenOrchestrator.orchestrator import test_helper
+from OpenOrchestrator.orchestrator import ui_util
 from OpenOrchestrator.orchestrator.popups.queue_element_popup import QueueElementPopup
 
 
@@ -23,9 +23,9 @@ ELEMENT_COLUMNS = [
     {'name': "Status", 'label': "Status", 'field': "Status", 'align': 'left', 'sortable': True},
     {'name': "Data", 'label': "Data", 'field': "Data", 'align': 'left', 'sortable': True, 'style': 'max-width: 200px; overflow: hidden; text-overflow: ellipsis;'},
     {'name': "Message", 'label': "Message", 'field': "Message", 'align': 'left', 'sortable': True},
-    {'name': "Created Date", 'label': "Created Date", 'field': "Created Date", 'align': 'left', 'sortable': True},
-    {'name': "Start Date", 'label': "Start Date", 'field': "Start Date", 'align': 'left', 'sortable': True},
-    {'name': "End Date", 'label': "End Date", 'field': "End Date", 'align': 'left', 'sortable': True},
+    {'name': "Created Date", 'label': "Created Date", 'field': "Created Date", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
+    {'name': "Start Date", 'label': "Start Date", 'field': "Start Date", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
+    {'name': "End Date", 'label': "End Date", 'field': "End Date", 'align': 'left', 'sortable': True, ':format': ui_util.datetime_format()},
     {'name': "Created By", 'label': "Created By", 'field': "Created By", 'align': 'left', 'sortable': True},
     {'name': "ID", 'label': "ID", 'field': "ID", 'align': 'left', 'sortable': True}
 ]
@@ -38,7 +38,7 @@ class QueueTab:
         with ui.tab_panel(tab_name):
             self.queue_table = ui.table(title="Queues", columns=QUEUE_COLUMNS, rows=[], row_key='Queue Name', pagination={'rowsPerPage': 50, 'sortBy': 'Queue Name'}).classes("w-full")
             self.queue_table.on("rowClick", self._row_click)
-        test_helper.set_automation_ids(self, "queues_tab")
+        ui_util.set_automation_ids(self, "queues_tab")
 
     def update(self):
         """Update the queue table with data from the database."""
@@ -108,7 +108,7 @@ class QueuePopup:
                     self.new_button = ui.button(icon='playlist_add', on_click=self._open_create_dialog)
 
         self._update()
-        test_helper.set_automation_ids(self, "queue_popup")
+        ui_util.set_automation_ids(self, "queue_popup")
 
     def _dense_table(self, value: bool):
         """Change if the table is dense or not."""
@@ -119,15 +119,16 @@ class QueuePopup:
 
     def _create_column_filter(self):
         """Create a menu with switches for toggling columns on and off."""
-        def toggle(column: dict, visible: bool) -> None:
-            column['classes'] = '' if visible else 'hidden'
-            column['headerClasses'] = '' if visible else 'hidden'
-            self.table.update()
+        def toggle(column_name: str, visible: bool) -> None:
+            for column in self.table.columns:
+                if column['name'] == column_name:
+                    column['classes'] = '' if visible else 'hidden'
+                    column['headerClasses'] = '' if visible else 'hidden'
 
         with ui.button("Columns", icon="menu"):
             with ui.menu(), ui.column().classes('gap-0 p-2'):
                 for column in ELEMENT_COLUMNS:
-                    ui.switch(column['label'], value=True, on_change=lambda e, column=column: toggle(column, e.value))
+                    ui.switch(column['label'], value=True, on_change=lambda e, name=column['name']: toggle(name, e.value))
 
     def _update(self):
         """Update the table with values from the database."""

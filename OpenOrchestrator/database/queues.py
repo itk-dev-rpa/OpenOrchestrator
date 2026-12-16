@@ -15,6 +15,9 @@ from OpenOrchestrator.database.base import Base
 # pylint: disable=too-few-public-methods
 
 
+QUEUE_MESSAGE_MAX_LENGTH = 1000
+
+
 class QueueStatus(enum.Enum):
     """An enum representing the status of a queue element."""
     NEW = 'New'
@@ -36,7 +39,7 @@ class QueueElement(Base):
     created_date: Mapped[datetime] = mapped_column(default=datetime.now, index=True)
     start_date: Mapped[Optional[datetime]]
     end_date: Mapped[Optional[datetime]]
-    message: Mapped[Optional[str]] = mapped_column(String(1000))
+    message: Mapped[Optional[str]] = mapped_column(String(QUEUE_MESSAGE_MAX_LENGTH))
     created_by: Mapped[Optional[str]] = mapped_column(String(100))
 
     def to_row_dict(self) -> dict:
@@ -46,9 +49,9 @@ class QueueElement(Base):
             "Reference": self.reference,
             "Status": self.status,
             "Data": self.data,
-            "Created Date": datetime_util.format_datetime(self.created_date),
-            "Start Date": datetime_util.format_datetime(self.start_date),
-            "End Date": datetime_util.format_datetime(self.end_date),
+            "Created Date": datetime_util.to_iso_string(self.created_date),
+            "Start Date": datetime_util.to_iso_string(self.start_date),
+            "End Date": datetime_util.to_iso_string(self.end_date),
             "Message": self.message,
             "Created By": self.created_by
         }

@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-16
+
+### Added
+
+- Chips on triggers now update on "blur" events, when the user clicks away from the input.
+- New `docs/ARCHITECTURE.md` describing components, data model, and trigger lifecycle.
+- New `CONTRIBUTING.md` with setup, code standards, testing, and Alembic workflow.
+- Typed exception hierarchy in `database/exceptions.py` (`TriggerNotFoundError`, `JobNotFoundError`, `ConstantNotFoundError`, `CredentialNotFoundError`, `QueueElementNotFoundError`). All inherit from `ValueError` for backwards compatibility.
+- Package-level docstrings in all subpackage `__init__.py` files.
+- Support for Python 3.14. CI now runs tests and linting on Python 3.11 and 3.14.
+
+### Changed
+
+- Bumped dependencies.
+- Orchestrator UI is now built in a NiceGUI root function, since the shared auto-index page was removed in NiceGUI 3.
+
+- README rewritten with an Architecture section and project layout overview. Contributing details moved to `CONTRIBUTING.md`.
+- Database access functions now raise typed exceptions instead of generic `ValueError` (still catchable as `ValueError`).
+- Renamed `orchestrator/test_helper.py` to `orchestrator/ui_util.py` to reflect its role as production UI test instrumentation.
+- Split `database/db_util.py` (1224 lines) into per-domain modules: `trigger_util.py`, `queue_util.py`, `job_util.py`, `log_util.py`, `settings_util.py` (constants + credentials), and `scheduler_util.py`. `db_util.py` is now a slim engine/session module (157 lines) that re-exports every domain function for backwards compatibility — existing `db_util.X(...)` calls continue to work unchanged. New code should import from the domain module directly.
+- Queue element messages are now automatically truncated to fit in the database.
+
+### Fixed
+
+- README stated Python 3.10 was required; corrected to 3.11 to match `pyproject.toml`.
+- Reconnecting to the database no longer leaks connections from the previous engine or the connection test.
+- Fixed how schedulers claim triggers to avoid race conditions.
+- Datetime columns now sort chronologically instead of alphabetically.
+- Log messages in the log details dialog are now HTML-escaped instead of rendered as raw HTML.
+- Toggling columns in the queue popup no longer modifies the shared column definitions.
+
+### Removed
+
+- `manual_tests.txt` (was already deprecated; testing approach is now described in `CONTRIBUTING.md`).
+
 ## [3.0.0] - 2026-02-23
 
 ### Added
@@ -173,7 +208,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release
 
-[Unreleased]: https://github.com/itk-dev-rpa/OpenOrchestrator/compare/3.0.0...HEAD
+[Unreleased]: https://github.com/itk-dev-rpa/OpenOrchestrator/compare/3.1.0...HEAD
+[3.1.0]: https://github.com/itk-dev-rpa/OpenOrchestrator/releases/tag/3.1.0
 [3.0.0]: https://github.com/itk-dev-rpa/OpenOrchestrator/releases/tag/3.0.0
 [2.0.1]: https://github.com/itk-dev-rpa/OpenOrchestrator/releases/tag/2.0.1
 [2.0.0]: https://github.com/itk-dev-rpa/OpenOrchestrator/releases/tag/2.0.0

@@ -20,12 +20,12 @@ class Constant(Base):
     value: Mapped[str] = mapped_column(String(1000))
     changed_at: Mapped[datetime] = mapped_column(onupdate=datetime.now, default=datetime.now)
 
-    def to_row_dict(self) -> dict[str, str]:
+    def to_row_dict(self) -> dict[str, str | None]:
         """Convert constant to a row dictionary for display in a table."""
         return {
             "Constant Name": self.name,
             "Value": self.value,
-            "Last Changed": datetime_util.format_datetime(self.changed_at)
+            "Last Changed": datetime_util.to_iso_string(self.changed_at)
         }
 
 
@@ -38,13 +38,13 @@ class Credential(Base):
     password: Mapped[str] = mapped_column(String(1000))
     changed_at: Mapped[datetime] = mapped_column(onupdate=datetime.now, default=datetime.now)
 
-    def to_row_dict(self) -> dict[str, str]:
+    def to_row_dict(self) -> dict[str, str | None]:
         """Convert credential to a row dictionary for display in a table."""
         return {
             "Credential Name": self.name,
             "Username": self.username,
             "Password": self.format_password(),
-            "Last Changed": datetime_util.format_datetime(self.changed_at)
+            "Last Changed": datetime_util.to_iso_string(self.changed_at)
         }
 
     def format_password(self) -> str:

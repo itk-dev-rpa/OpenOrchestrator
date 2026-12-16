@@ -275,8 +275,7 @@ def run_process(trigger: Trigger) -> SchedulerJob | None:
         return SchedulerJob(process, trigger, job, folder_path)
 
     # We actually want to catch any exception here
-    # pylint: disable=broad-exception-caught
-    except Exception as exc:
+    except Exception as exc:  # pylint: disable=broad-exception-caught
         db_util.set_trigger_status(trigger.id, TriggerStatus.FAILED)
         error_msg = f"Scheduler couldn't launch the process:\n{exc.__class__.__name__}:\n{exc}"
         db_util.create_log(trigger.process_name, LogLevel.ERROR, None, error_msg)

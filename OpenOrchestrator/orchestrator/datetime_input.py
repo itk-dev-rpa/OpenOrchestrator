@@ -6,7 +6,7 @@ from typing import Optional, Callable, Any
 from nicegui import ui
 
 
-class DatetimeInput(ui.input):
+class DatetimeInput(ui.input):  # pylint: disable=too-many-ancestors
     """A datetime input with a button to show a date and time picker dialog."""
     PY_FORMAT = "%d-%m-%Y %H:%M:%S"
     VUE_FORMAT = "DD-MM-YYYY HH:mm:ss"
