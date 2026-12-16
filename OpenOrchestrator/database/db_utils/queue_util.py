@@ -8,7 +8,8 @@ from sqlalchemy import func as alc_func
 
 from OpenOrchestrator.database.db_util import _get_session
 from OpenOrchestrator.database.exceptions import QueueElementNotFoundError
-from OpenOrchestrator.database.queues import QueueElement, QueueStatus
+from OpenOrchestrator.database.queues import QueueElement, QueueStatus, QUEUE_MESSAGE_MAX_LENGTH
+from OpenOrchestrator.database.truncated_string import truncate_message
 
 
 def create_queue_element(queue_name: str, reference: str | None = None, data: str | None = None, created_by: str | None = None) -> QueueElement:
@@ -219,7 +220,7 @@ def update_queue_element(element_id: str, reference: str | None = None, status: 
             if data:
                 q_element.data = data
             if message:
-                q_element.message = message
+                q_element.message = truncate_message(message, QUEUE_MESSAGE_MAX_LENGTH)
             if created_date:
                 q_element.created_date = created_date
             if start_date:
@@ -278,7 +279,7 @@ def set_queue_element_status(element_id: UUID | str, status: QueueStatus, messag
         q_element.status = status
 
         if message is not None:
-            q_element.message = message
+            q_element.message = truncate_message(message, QUEUE_MESSAGE_MAX_LENGTH)
 
         match status:
             case QueueStatus.IN_PROGRESS:
